@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ai-env-v36
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ENV_ENCRYPTION_KEY
+        sync: false
