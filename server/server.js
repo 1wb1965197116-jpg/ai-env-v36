@@ -1,19 +1,31 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
-require("./db");
+const mongoose = require("./db");
 
-const auth = require("./routes/auth");
-const env = require("./routes/env");
-const billing = require("./routes/billing");
-
+const auth = require("../routes/auth");
+const env = require("../routes/env");
 const app = express();
+const PORT = Number(process.env.PORT || 10000);
 
-app.use(cors());
-app.use(express.json());
+app.disable("x-powered-by");
+app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(value => value.trim()) : false }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(path.join(__dirname, "../public")));
 
+app.get("/health", (_req, res) => res.status(200).json({
+  ok: true,
+  service: "ai-env-v36",
+  database: mongoose.connection.readyState === 1 ? "connected" : "not_connected"
+}));
+app.get("/", (_req, res) => res.json({ name: "AI Env V36", status: "online", health: "/health" }));
 app.use("/auth", auth);
 app.use("/env", env);
-app.use("/billing", billing);
 
-app.listen(3000, () => console.log("Server running on 3000"));
+app.use((err, _req, res, _next) => {
+  console.error("Request error:", err.message);
+  res.status(400).json({ error: "Invalid request." });
+});
+
+app.listen(PORT, "0.0.0.0", () => console.log("AI Env V36 listening on " + PORT));
